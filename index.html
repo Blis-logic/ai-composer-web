@@ -19,7 +19,7 @@ button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #F2B
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:20px 48px;align-items:center;padding-block:28px 32px}
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.12;font-weight:900;margin:0 0 14px;text-wrap:balance}p{margin:0 0 6px;max-width:34em}
 #spec{font-weight:700;color:var(--ink);margin:0;padding-top:14px;max-width:none}
-#wheel{display:flex;align-items:center;gap:22px}#wheel svg{width:clamp(180px,22vw,270px);flex:none;display:block}#disc{transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+#wheel{display:flex;align-items:center;gap:22px}#wheel svg{width:clamp(180px,22vw,270px);flex:none;display:block}#disc{transition:transform .4s cubic-bezier(.2,.8,.3,1)}
 #say{width:8.2em;font-size:18px;line-height:1.35}#say b{display:block;font-size:46px;font-weight:900;line-height:1.15}
 #act{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}#act .in{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
 #make{background:var(--g);border-color:var(--g);color:#fff;padding-inline:34px}
@@ -29,7 +29,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 44px;font-size:15px;c
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding-block:22px}#act .in{gap:8px}#act button{padding:0 12px;flex:1 1 auto}#wheel svg{width:min(48vw,200px)}#msg{flex-basis:100%;min-height:24px;line-height:24px}}
 @media(max-width:380px){#act button{padding:0 9px;font-size:16px}#say b{font-size:38px}#say{font-size:16px}#wheel{gap:14px}}
 @media(max-height:480px){#act .in{padding-block:6px}#act button{flex:0 0 auto;min-height:44px}#msg{flex:1 1 120px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,auto);padding-block:16px}h1{font-size:28px}#wheel svg{width:170px}}
-@media(prefers-reduced-motion:reduce){#disc,#top{transition:none}}
+@media(prefers-reduced-motion:reduce){#top{transition:none}}
 </style></head><body>
 <div id="top"><div class="in"><nav id="gen" aria-label="장르"></nav>
 <div class="hero"><div><h1>수학으로 만든<br>AI 작곡가</h1><p id="info"></p></div>
@@ -135,12 +135,15 @@ let row=-1;const small=matchMedia('(max-width:760px)');
 const tell=i=>{const N=notes(),p=i?N[i-1].k:null,c=rowOf(P.g,p)[N[i].k]*100;return`${p==null?'첫 음은':NN[p]+' 다음에'} ${NN[N[i].k]}, ${c<1?'1% 미만':Math.round(c)+'%'}`};
 function mark(i,scroll){cur=i;const e=notes()[i],q=E.X[e.t],ph=$('ph');ph.setAttribute('x',q.x-+ph.getAttribute('width')/2);ph.setAttribute('y',q.y*E.SH+E.SH*.06);ph.setAttribute('visibility','visible');wheel(i);if(scroll&&small.matches)say(tell(i));
   if(scroll&&q.y!==row){row=q.y;const s=$('score').firstChild.getBoundingClientRect(),y=s.top+q.y*E.SH,t=$('act').offsetHeight;if(y<t||y+E.SH>innerHeight)scrollBy({top:y-t-8,behavior:calm.matches?'auto':'smooth'})}}
-function reveal(){cancelAnimationFrame(anim);const gs=[...$('score').querySelectorAll('g[data-t]')].map(g=>[+g.dataset.t,g]),N=notes(),t0=performance.now(),D=Math.min(4200,1500+N.length*12);if(calm.matches){mark(N.length-1);done();return}
-  gs.forEach(([,g])=>g.style.visibility='hidden');$('make').disabled=$('play').disabled=$('pdf').disabled=true;let w=0;
-  const f=n=>{const t=Math.min(1,(n-t0)/D),b=t*P.tot;for(const[a,g]of gs)if(a<=b&&g.style.visibility)g.style.visibility='';let i=-1;for(const e of N)if(e.t<=b)i=e.i;if(i>=0&&(n-w>170||t===1)){w=n;mark(i)}if(t<1)anim=requestAnimationFrame(f);else done()};anim=requestAnimationFrame(f)}
-function done(){anim=0;$('score').querySelectorAll('g[data-t]').forEach(g=>g.style.visibility='');$('make').disabled=$('play').disabled=false;$('pdf').disabled=!saver;keep[P.g]=P;say(`${G[P.g].n} 한 곡을 지었다. 음 ${notes().length}개를 확률표로 골랐다.`)}
-function make(g,show=true){stop();P=compose(g);keep[g]=P;cur=-1;info();draw();if(show){say('확률표로 음을 하나씩 고르는 중이다.');reveal()}else mark(0)}
-$('gen').onclick=e=>{const g=e.target.dataset.g;if(!g||g===P.g)return;cancelAnimationFrame(anim);const b=anim;anim=0;stop();if(keep[g]){P=keep[g];cur=-1;info();draw();mark(0);if(b)done();say('')}else{make(g,false);if(b)done();say('작곡을 누르면 새 노래를 짓는다.')}$('gen').querySelector(`[data-g="${g}"]`).focus()};
+// 작곡 과정은 어떤 컴퓨터에서도 보여 준다. 움직임 줄이기 설정이어도 생략하지 않고, 느린 컴퓨터에서는 건너뛰지 않고 천천히 간다
+const SPEED=.7;
+function reveal(){cancelAnimationFrame(anim);const gs=[...$('score').querySelectorAll('g[data-t]')].map(g=>[+g.dataset.t,g]),N=notes(),D=Math.min(4200,1500+N.length*12)/SPEED;let el=0,last=null,w=-1e9;
+  const q=$('wheel').getBoundingClientRect();if(q.top<0||q.bottom>innerHeight)scrollTo({top:Math.max(0,scrollY+q.top-12),behavior:'auto'});
+  gs.forEach(([,g])=>g.style.visibility='hidden');$('make').disabled=$('play').disabled=$('pdf').disabled=true;
+  const f=n=>{if(last!=null)el+=Math.min(50,Math.max(0,n-last));last=n;const t=Math.min(1,el/D),b=t*P.tot;for(const[a,g]of gs)if(a<=b&&g.style.visibility)g.style.visibility='';let i=-1;for(const e of N)if(e.t<=b)i=e.i;if(i>=0&&(el-w>170/SPEED||t===1)){w=el;mark(i)}if(t<1)anim=requestAnimationFrame(f);else done()};anim=requestAnimationFrame(f)}
+function done(){anim=0;if(Math.abs($('score').clientWidth-parseFloat(getComputedStyle($('score')).paddingLeft)*2-lastW)>1)draw();$('score').querySelectorAll('g[data-t]').forEach(g=>g.style.visibility='');$('make').disabled=$('play').disabled=false;$('pdf').disabled=!saver;keep[P.g]=P;say(`${G[P.g].n} 한 곡을 지었다. 음 ${notes().length}개를 확률표로 골랐다.`)}
+function make(g){stop();P=compose(g);keep[g]=P;cur=-1;info();draw();say('확률표로 음을 하나씩 고르는 중이다.');reveal()}
+$('gen').onclick=e=>{const g=e.target.dataset.g;if(!g||g===P.g)return;cancelAnimationFrame(anim);if(anim)delete keep[P.g];anim=0;stop();if(keep[g]){P=keep[g];cur=-1;info();draw();mark(0);$('make').disabled=$('play').disabled=false;$('pdf').disabled=!saver;say('')}else make(g);$('gen').querySelector(`[data-g="${g}"]`).focus()};
 $('make').onclick=()=>make(P.g);$('score').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!=null&&!playing&&!anim)mark(+i)};
 
 /* 소리 */
@@ -210,6 +213,6 @@ else ready(async(n,b)=>{const ua=navigator.userAgent;if(/KAKAOTALK|NAVER\(inapp|
 self.SITE={engrave,lite,compose,events,bus,makePdf,rowOf,G,DATA,get P(){return P},get playing(){return!!playing}};
 
 /* 시작 */
-const start=d=>{if(d?.P?.ev){P=d.P;keep[P.g]=P;info();draw();mark(0)}else make('동요',false);const ro=new ResizeObserver(()=>{const w=$('score').clientWidth-parseFloat(getComputedStyle($('score')).paddingLeft)*2;if(Math.abs(w-lastW)>1&&!anim)draw()});ro.observe($('score'))};
+const start=d=>{if(d?.P?.ev){P=d.P;keep[P.g]=P;info();draw();mark(0)}else make('동요');const ro=new ResizeObserver(()=>{const w=$('score').clientWidth-parseFloat(getComputedStyle($('score')).paddingLeft)*2;if(Math.abs(w-lastW)>1&&!anim)draw()});ro.observe($('score'))};
 self.claude?.hot?.snapshot?.(()=>({P}));if(self.claude?.hot?.ready)claude.hot.ready(start);else start(self.claude?.hot?.data);
 }</script></body></html>
