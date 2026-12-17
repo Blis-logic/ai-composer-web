@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>수학으로 만든 AI 작곡가</title>
-<meta property="og:title" content="수학으로 만든 AI 작곡가"><meta property="og:description" content="학생들이 만든 전이 확률표로 동요, 남부 민요, 트로트를 짓고 듣는다.">
-<meta name="claude:search" content="학생들이 만든 전이 확률표로 새 노래를 짓는 작곡 웹사이트. 동요, 남부 민요, 트로트 가운데 하나를 고르고 작곡을 누르면 주선율과 왼손 반주가 있는 악보가 나온다. 장르에 맞는 악기와 장단으로 듣고 PDF 악보로 내려받는다. 장르 색 바탕 위에 다음 음을 고르는 돌림판이 있고 아래에 색 음표 악보가 놓인 화면이다.">
+<meta property="og:title" content="수학으로 만든 AI 작곡가"><meta property="og:description" content="전이 확률표로 동요, 남부 민요, 트로트를 짓고 듣는다.">
+<meta name="claude:search" content="전이 확률표로 새 노래를 짓는 작곡 웹사이트. 동요, 남부 민요, 트로트 가운데 하나를 고르고 작곡을 누르면 주선율과 왼손 반주가 있는 악보가 나온다. 장르에 맞는 악기와 장단으로 듣고 PDF 악보로 내려받는다. 장르 색 바탕 위에 다음 음을 고르는 돌림판이 있고 아래에 색 음표 악보가 놓인 화면이다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
@@ -18,7 +18,7 @@ button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #F2B
 #gen [aria-pressed=true]{background:#fff;color:var(--g);border-color:#fff;border-radius:8px 8px 0 0}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:20px 48px;align-items:center;padding-block:28px 32px}
 h1{font-size:clamp(32px,4.6vw,52px);line-height:1.12;font-weight:900;margin:0 0 14px;text-wrap:balance}p{margin:0 0 6px;max-width:34em}
-#spec{font-weight:700}
+#spec{font-weight:700;color:var(--ink);margin:0;padding-top:14px;max-width:none}
 #wheel{display:flex;align-items:center;gap:22px}#wheel svg{width:clamp(180px,22vw,270px);flex:none;display:block}#disc{transition:transform .28s cubic-bezier(.2,.8,.3,1)}
 #say{width:8.2em;font-size:18px;line-height:1.35}#say b{display:block;font-size:46px;font-weight:900;line-height:1.15}
 #act{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}#act .in{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:12px}
@@ -32,11 +32,12 @@ footer{border-top:1px solid var(--line);padding-block:18px 44px;font-size:15px;c
 @media(prefers-reduced-motion:reduce){#disc,#top{transition:none}}
 </style></head><body>
 <div id="top"><div class="in"><nav id="gen" aria-label="장르"></nav>
-<div class="hero"><div><h1>수학으로 만든<br>AI 작곡가</h1><p id="info"></p><p id="spec"></p></div>
+<div class="hero"><div><h1>수학으로 만든<br>AI 작곡가</h1><p id="info"></p></div>
 <div id="wheel"><svg viewBox="-110 -122 220 234" role="img" aria-label="다음 음을 고르는 돌림판"><circle r="106" fill="#fff"/><g id="disc"></g><circle r="30" fill="#fff"/><text id="mid" text-anchor="middle" y="8" font-size="23" font-weight="900" fill="#1b1c1f"></text><path d="M-11-120h22l-11 26z" fill="#1b1c1f" stroke="#fff" stroke-width="2.5"/></svg><div id="say"></div></div></div></div></div>
 <div id="act"><div class="in"><button id="make">작곡</button><button id="play">듣기</button><button id="pdf">PDF 파일로 다운로드</button><span id="msg" role="status"></span></div></div>
+<div class="in"><p id="spec"></p></div>
 <main class="in" id="score"></main>
-<footer class="in"><p>주선율의 음은 모두 학생들이 만든 전이 확률표로 고른다. 음의 길이, 왼손 반주, 악기 소리와 꾸밈은 장르의 느낌에 맞춰 프로그램이 정한다.</p><p>「AI 작곡가와 수학자」 프로젝트</p></footer>
+<footer class="in"><p>주선율의 음은 모두 전이 확률표로 고른다. 음의 길이, 왼손 반주, 악기 소리와 꾸밈은 장르의 느낌에 맞춰 프로그램이 정한다.</p><p>「AI 작곡가와 수학자」 프로젝트</p></footer>
 <script>{
 const DATA={"동요":{"b":[[13,22,7,10,0,20,9,0],[28,29,11,6,0,0,0,0],[9,11,9,5,22,0,0,0],[0,15,9,38,6,10,0,0],[8,4,22,10,12,8,0,0],[10,0,0,0,21,21,6,6],[10,0,0,0,0,8,0,0],[0,0,0,0,4,5,0,0]],"semi":[10,10,6,10,6,10,10,10]},"민요":{"b":[[24,91,12,0,0,52,0,25],[81,93,41,82,13,68,0,0],[14,99,0,19,22,35,0,0],[0,64,118,36,77,16,0,0],[0,19,15,57,24,42,0,0],[72,73,18,60,36,193,0,0],[0,0,0,0,0,0,0,0],[19,0,0,0,26,14,0,10]],"semi":[10,10,10,10,10,10,10,10]},"트로트":{"b":[[95,56,6,25,5,27,57,0],[137,164,41,37,4,8,0,0],[11,51,110,42,10,0,0,0],[0,38,46,102,33,25,0,0],[0,0,9,108,66,93,0,0],[40,13,8,4,96,73,25,0],[27,0,7,0,0,52,31,0],[0,0,0,0,0,0,0,0]],"semi":[10,10,10,10,10,10,10,10]}};
 const $=i=>document.getElementById(i),NN=['도','레','미','파','솔','라','시','반음'],PC=[0,2,4,5,7,9,11,10],CO=['#D93B30','#E07A1A','#C79A0A','#3F9B4F','#1A9494','#3A6FD8','#8A4FC9','#6b6f78'];
@@ -120,7 +121,7 @@ const paint=(x,A)=>{const C=c=>({ink:'#1b1c1f',dim:'#5c5e64',line:'#777'})[c||'i
 
 /* 상태와 화면 */
 let P,E,cur=-1,ang=0,playing=null,anim=0,lastW=0;const keep={};
-const say=t=>$('msg').textContent=t,info=()=>{const g=G[P.g];document.documentElement.style.setProperty('--g',g.c);$('gen').innerHTML=Object.keys(G).map(k=>`<button data-g="${k}" aria-pressed="${k===P.g}">${G[k].n}</button>`).join('');$('info').textContent=`학생들이 ${P.g} 10곡에서 음이 이어진 횟수를 세어 확률표를 만들었다. 앞 음을 보고, 그 확률로 다음 음을 고른다.`;$('spec').textContent=`${g.spec}. ${g.snd}.`};
+const say=t=>$('msg').textContent=t,info=()=>{const g=G[P.g];document.documentElement.style.setProperty('--g',g.c);$('gen').innerHTML=Object.keys(G).map(k=>`<button data-g="${k}" aria-pressed="${k===P.g}">${G[k].n}</button>`).join('');$('info').textContent=`${P.g} 10곡에서 음이 이어진 횟수를 세어 확률표를 만들었다. 앞 음을 보고, 그 확률로 다음 음을 고른다.`;$('spec').textContent=`${g.spec}. ${g.snd}.`};
 function draw(){const w=$('score').clientWidth-parseFloat(getComputedStyle($('score')).paddingLeft)*2;if(w<50)return;lastW=w;const wide=G[P.g].bar===12,per=wide?(w>1050?2:1):w>860?4:w>560?3:w<310&&P.g==='동요'?1:2,sp=w<560?6.2:w<900?8:8.6;E=engrave(P,w,sp,per);
   const gr=new Map();let base='';for(const o of E.A){if(o.t==null)base+=svgOf(o);else{const k=o.t+'|'+(o.i??'');gr.set(k,(gr.get(k)||'')+svgOf(o))}}
   let hit='';for(const e of P.ev)if(e.i!=null){const q=E.X[e.t];hit+=`<rect data-i="${e.i}" x="${q.x-sp*1.3}" y="${q.y*E.SH+sp*2}" width="${sp*2.6}" height="${sp*13}" fill="transparent"/>`}
@@ -194,7 +195,7 @@ async function makePdf(P){try{await Promise.all([400,700,900].map(w=>document.fo
   const imgs=[];for(let i=0;i<pages.length;i++){const c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,W,H);const T=(v,X,Y,s,w=400,al='center',col='ink')=>paint(x,[{k:'t',x:X,y:Y,s,w,v,al,c:col}]);let top=80;
     if(!i){T(`확률표가 지은 ${g.n}`,W/2,128,50,900);T(`${g.spec}, 빠르기 ♩=${g.bpm}`,M,196,22,400,'left');T('수학으로 만든 AI 작곡가',W-M,196,22,700,'right');top=225}
     const[a,b]=pages[i],e=engrave(P,W-2*M,sp,per,a,b),room=H-top-100-e.H,gap=b-a>1?Math.min(34,Math.max(0,room/(b-a-1))):0;x.save();x.translate(M,top);if(gap)for(let k=0;k<b-a;k++){x.save();x.translate(0,k*(e.SH+gap));paint(x,engrave(P,W-2*M,sp,per,a+k,a+k+1).A);x.restore()}else paint(x,e.A);x.restore();
-    T('주선율의 음은 학생들이 만든 전이 확률표로 골랐고, 리듬과 왼손 반주는 프로그램이 정했다.',M,H-52,18,400,'left','dim');T(`${i+1} / ${pages.length}`,W-M,H-52,18,400,'right','dim');
+    T('주선율의 음은 전이 확률표로 골랐고, 리듬과 왼손 반주는 프로그램이 정했다.',M,H-52,18,400,'left','dim');T(`${i+1} / ${pages.length}`,W-M,H-52,18,400,'right','dim');
     const u=c.toDataURL('image/jpeg',.9),s=atob(u.slice(u.indexOf(',')+1));imgs.push([Uint8Array.from(s,h=>h.charCodeAt()),c.width,c.height])}
   const out=[],off=[],enc=new TextEncoder();let len=0;const w=d=>{const b=typeof d==='string'?enc.encode(d):d;out.push(b);len+=b.length},obj=(n,...p)=>{off[n]=len;w(`${n} 0 obj\n`);p.forEach(w);w('\nendobj\n')};
   w('%PDF-1.4\n');w(new Uint8Array([37,226,227,207,211,10]));obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Count ${imgs.length}/Kids[${imgs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
