@@ -4,12 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17181b);--ink:light-dark(#1b1c1f,#f1f0ec);--dim:light-dark(#5c5e64,#b3b4b8);--line:light-dark(#d5d4cf,#42444b);--hit:light-dark(#f4ead2,#3a3628);--g:#B84A0C}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#1b1c1f;--dim:#5c5e64;--line:#d5d4cf;--hit:#f4ead2;--g:#B84A0C}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17181b;--ink:#f1f0ec;--dim:#b3b4b8;--line:#42444b;--hit:#3a3628}}:root[data-theme=dark]{color-scheme:dark;--bg:#17181b;--ink:#f1f0ec;--dim:#b3b4b8;--line:#42444b;--hit:#3a3628}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Noto Sans KR','Malgun Gothic',sans-serif;overflow-x:clip;word-break:keep-all}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Noto Sans KR','Malgun Gothic',sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%;word-break:keep-all}
 .in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
-button{font:inherit;min-height:48px;padding:0 22px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+button{font:inherit;min-height:48px;padding:0 22px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
 #top{background:var(--g);color:#fff;transition:background .3s}
 #gen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding-top:16px}
@@ -25,7 +25,9 @@ h1{font-size:clamp(32px,4.6vw,52px);line-height:1.12;font-weight:900;margin:0 0 
 #msg{flex:1 1 200px;font-size:15px;color:var(--dim)}
 #score{padding-block:10px 20px}#score svg{display:block;width:100%}#score g[data-i]{cursor:pointer}
 footer{border-top:1px solid var(--line);padding-block:18px 44px;font-size:15px;color:var(--dim)}footer p{max-width:60em}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding-block:22px}#act .in{gap:8px}#act button{padding:0 12px;flex:1 1 auto}#wheel svg{width:min(48vw,200px)}#msg{flex-basis:100%;min-height:24px}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);padding-block:22px}#act .in{gap:8px}#act button{padding:0 12px;flex:1 1 auto}#wheel svg{width:min(48vw,200px)}#msg{flex-basis:100%;min-height:24px;line-height:24px}}
+@media(max-width:380px){#act button{padding:0 9px;font-size:16px}#say b{font-size:38px}#say{font-size:16px}#wheel{gap:14px}}
+@media(max-height:480px){#act .in{padding-block:6px}#act button{flex:0 0 auto;min-height:44px}#msg{flex:1 1 120px}.hero{grid-template-columns:minmax(0,1fr) minmax(0,auto);padding-block:16px}h1{font-size:28px}#wheel svg{width:170px}}
 @media(prefers-reduced-motion:reduce){#disc,#top{transition:none}}
 </style></head><body>
 <div id="top"><div class="in"><nav id="gen" aria-label="장르"></nav>
@@ -118,7 +120,7 @@ const paint=(x,A)=>{const C=c=>({ink:'#1b1c1f',dim:'#5c5e64',line:'#777'})[c||'i
 /* 상태와 화면 */
 let P,E,cur=-1,ang=0,playing=null,anim=0,lastW=0;const keep={};
 const say=t=>$('msg').textContent=t,info=()=>{const g=G[P.g];document.documentElement.style.setProperty('--g',g.c);$('gen').innerHTML=Object.keys(G).map(k=>`<button data-g="${k}" aria-pressed="${k===P.g}">${G[k].n}</button>`).join('');$('info').textContent=`${P.g} 10곡에서 음이 이어진 횟수를 세어 확률표를 만들었다. 앞 음을 보고, 그 확률로 다음 음을 고른다.`;$('spec').textContent=`${g.spec}. ${g.snd}.`};
-function draw(){const w=$('score').clientWidth-parseFloat(getComputedStyle($('score')).paddingLeft)*2;if(w<50)return;lastW=w;const wide=G[P.g].bar===12,per=wide?(w>1050?2:1):w>860?4:w>560?3:2,sp=w<560?6.2:w<900?8:8.6;E=engrave(P,w,sp,per);
+function draw(){const w=$('score').clientWidth-parseFloat(getComputedStyle($('score')).paddingLeft)*2;if(w<50)return;lastW=w;const wide=G[P.g].bar===12,per=wide?(w>1050?2:1):w>860?4:w>560?3:w<310&&P.g==='동요'?1:2,sp=w<560?6.2:w<900?8:8.6;E=engrave(P,w,sp,per);
   const gr=new Map();let base='';for(const o of E.A){if(o.t==null)base+=svgOf(o);else{const k=o.t+'|'+(o.i??'');gr.set(k,(gr.get(k)||'')+svgOf(o))}}
   let hit='';for(const e of P.ev)if(e.i!=null){const q=E.X[e.t];hit+=`<rect data-i="${e.i}" x="${q.x-sp*1.3}" y="${q.y*E.SH+sp*2}" width="${sp*2.6}" height="${sp*13}" fill="transparent"/>`}
   $('score').innerHTML=`<svg viewBox="0 0 ${w} ${E.H}" height="${E.H}" role="img" aria-label="${G[P.g].n} 악보. 윗줄은 주선율, 아랫줄은 왼손 반주"><rect id="ph" rx="4" fill="var(--hit)" width="${sp*2.8}" height="${E.SH-sp*4}" visibility="hidden"/>${base}${[...gr].map(([k,v])=>{const[t,i]=k.split('|');return`<g data-t="${t}"${i?` data-i="${i}"`:''}>${v}</g>`}).join('')}${hit}</svg>`;if(cur>=0)mark(cur)}
@@ -127,8 +129,10 @@ function wheel(i,quick){const N=notes(),p=i?N[i-1].k:null,r=rowOf(P.g,p),k=N[i].
   if($('disc').dataset.k!==key){let s=0;$('disc').innerHTML=r.map((x,j)=>{if(!x)return'';const a=s,b=s+=x,m=(a+b)/2;return(x>.999?`<circle r="101" fill="${CO[j]}"/>`:`<path d="M0 0L${pt(a,101)}A101 101 0 ${x>.5?1:0} 1 ${pt(b,101)}Z" fill="${CO[j]}" stroke="#fff" stroke-width="1.5"/>`)+(x>.055?`<text transform="rotate(${m*360}) translate(0 -68)" text-anchor="middle" y="6" font-size="${j===7?13:18}" font-weight="900" fill="#fff" stroke="#1b1c1f" stroke-opacity=".55" stroke-width="3" paint-order="stroke">${NN[j]}</text>`:'')}).join('');$('disc').dataset.k=key}
   const m=sum(r.slice(0,k))+r[k]/2;let a=-m*360;while(a>ang+180)a-=360;while(a<ang-180)a+=360;ang=a;$('disc').style.transform=`rotate(${a}deg)`;$('mid').textContent=p==null?'첫 음':NN[p];$('mid').setAttribute('font-size',p==null||p===7?17:23);
   const pc=r[k]*100;$('say').innerHTML=`${p==null?'첫 음은':NN[p]+' 다음에'}<b>${NN[k]}</b>${pc<1?'1% 미만':Math.round(pc)+'%'}의 확률로 골랐다`}
-function mark(i,scroll){cur=i;const e=notes()[i],q=E.X[e.t],ph=$('ph');ph.setAttribute('x',q.x-+ph.getAttribute('width')/2);ph.setAttribute('y',q.y*E.SH+E.SH*.06);ph.setAttribute('visibility','visible');wheel(i);
-  if(scroll){const s=$('score').firstChild.getBoundingClientRect(),y=s.top+q.y*E.SH,t=$('act').offsetHeight;if(y<t||y+E.SH>innerHeight)scrollBy({top:y-t-8,behavior:calm.matches?'auto':'smooth'})}}
+let row=-1;const small=matchMedia('(max-width:760px)');
+const tell=i=>{const N=notes(),p=i?N[i-1].k:null,c=rowOf(P.g,p)[N[i].k]*100;return`${p==null?'첫 음은':NN[p]+' 다음에'} ${NN[N[i].k]}, ${c<1?'1% 미만':Math.round(c)+'%'}`};
+function mark(i,scroll){cur=i;const e=notes()[i],q=E.X[e.t],ph=$('ph');ph.setAttribute('x',q.x-+ph.getAttribute('width')/2);ph.setAttribute('y',q.y*E.SH+E.SH*.06);ph.setAttribute('visibility','visible');wheel(i);if(scroll&&small.matches)say(tell(i));
+  if(scroll&&q.y!==row){row=q.y;const s=$('score').firstChild.getBoundingClientRect(),y=s.top+q.y*E.SH,t=$('act').offsetHeight;if(y<t||y+E.SH>innerHeight)scrollBy({top:y-t-8,behavior:calm.matches?'auto':'smooth'})}}
 function reveal(){cancelAnimationFrame(anim);const gs=[...$('score').querySelectorAll('g[data-t]')].map(g=>[+g.dataset.t,g]),N=notes(),t0=performance.now(),D=Math.min(4200,1500+N.length*12);if(calm.matches){mark(N.length-1);done();return}
   gs.forEach(([,g])=>g.style.visibility='hidden');$('make').disabled=$('play').disabled=$('pdf').disabled=true;let w=0;
   const f=n=>{const t=Math.min(1,(n-t0)/D),b=t*P.tot;for(const[a,g]of gs)if(a<=b&&g.style.visibility)g.style.visibility='';let i=-1;for(const e of N)if(e.t<=b)i=e.i;if(i>=0&&(n-w>170||t===1)){w=n;mark(i)}if(t<1)anim=requestAnimationFrame(f);else done()};anim=requestAnimationFrame(f)}
@@ -138,7 +142,7 @@ $('gen').onclick=e=>{const g=e.target.dataset.g;if(!g||g===P.g)return;cancelAnim
 $('make').onclick=()=>make(P.g);$('score').onclick=e=>{const i=e.target.closest('[data-i]')?.dataset.i;if(i!=null&&!playing&&!anim)mark(+i)};
 
 /* 소리 */
-let ac;const hz=y=>261.626*2**(y/12),mem=new WeakMap(),bank=c=>{let b=mem.get(c);if(!b)mem.set(c,b={});return b};
+let ac,lock=null;const lite=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/.test(navigator.userAgent),hz=y=>261.626*2**(y/12),mem=new WeakMap(),bank=c=>{let b=mem.get(c);if(!b)mem.set(c,b={});return b};
 const buf=(c,k,s,f)=>bank(c)[k]??=(()=>{const b=c.createBuffer(1,Math.ceil(c.sampleRate*s),c.sampleRate);f(b.getChannelData(0),c.sampleRate);return b})();
 const wave=(c,k,h)=>bank(c)[k]??=c.createPeriodicWave(new Float32Array(h.length+1),new Float32Array([0,...h]));
 const src=(c,b,t,d)=>{const s=c.createBufferSource();s.buffer=b;s.start(t);if(d)s.stop(t+d);return s},gain=(c,v)=>{const g=c.createGain();g.gain.value=v;return g};
@@ -154,7 +158,7 @@ function reed(c,o,y,t,d,v,x={}){const g=gain(c,0),f=c.createBiquadFilter(),ps=[]
   if(x.vib&&L>.35)lfo(c,t,L,5.9,x.vib,Math.min(.3,L*.35),ps);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v*.92,t+L-.03);g.gain.linearRampToValueAtTime(0,t+L+.05);f.connect(g).connect(o)}
 // 대금: 맑은 소리에 숨소리를 섞는다
 function daegeum(c,o,y,t,d,v,x={}){const g=gain(c,0),s=c.createOscillator(),n=c.createBufferSource(),b=c.createBiquadFilter(),ng=gain(c,.16),L=Math.max(.12,d-.02);s.setPeriodicWave(wave(c,'d',[1,.34,.2,.09,.06,.03]));s.frequency.value=hz(y);n.buffer=noise(c);n.loop=true;b.type='bandpass';b.frequency.value=hz(y)*2;b.Q.value=3;bend(s.detune,t,L,x);if(x.vib&&L>.35)lfo(c,t,L,x.rate||4.8,x.vib,.12,[s.detune]);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.06);g.gain.linearRampToValueAtTime(v*.8,t+L*.6);g.gain.linearRampToValueAtTime(x.fall?v*.25:v*.7,t+L-.02);g.gain.linearRampToValueAtTime(0,t+L+.07);s.connect(g);n.connect(b).connect(ng).connect(g);g.connect(o);s.start(t);s.stop(t+L+.1);n.start(t,Math.random()*.5);n.stop(t+L+.1)}
-function strings(c,o,y,t,d,v){const g=gain(c,0),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;for(const q of[-8,8]){const s=c.createOscillator();s.type='sawtooth';s.frequency.value=hz(y);s.detune.value=q;s.connect(f);s.start(t);s.stop(t+d+.3)}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.22);g.gain.setValueAtTime(v,t+d-.05);g.gain.linearRampToValueAtTime(0,t+d+.28);f.connect(g).connect(o)}
+function strings(c,o,y,t,d,v){const g=gain(c,0),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;for(const q of lite?[0]:[-8,8]){const s=c.createOscillator();s.type='sawtooth';s.frequency.value=hz(y);s.detune.value=q;s.connect(f);s.start(t);s.stop(t+d+.3)}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.22);g.gain.setValueAtTime(v,t+d-.05);g.gain.linearRampToValueAtTime(0,t+d+.28);f.connect(g).connect(o)}
 function bass(c,o,y,t,d,v){const s=c.createOscillator(),g=gain(c,0);s.setPeriodicWave(wave(c,'b',[1,.5,.18,.06]));s.frequency.value=hz(y);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(v*.4,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d);s.connect(g).connect(o);s.start(t);s.stop(t+d+.02)}
 const thud=(c,o,t,f,f2,d,v)=>{const s=c.createOscillator(),g=gain(c,0);s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f2,t+d*.6);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(o);s.start(t);s.stop(t+d)};
 const hiss=(c,o,t,f,d,v,ty='bandpass')=>{const s=c.createBufferSource(),b=c.createBiquadFilter(),g=gain(c,0);s.buffer=noise(c);b.type=ty;b.frequency.value=f;b.Q.value=.8;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(o);s.start(t,Math.random()*.4);s.stop(t+d)};
@@ -168,13 +172,14 @@ function events(P){const g=P.g,A=[],bl=G[g].bar,ad=(b,f)=>A.push([b,f]),last=P.t
     if(g==='동요')ad(e.t,(c,o,t,q)=>{piano(c,o,e.y,t,d*q*.85,.3*ac);piano(c,o,e.y+12,t,d*q*.7,.09*ac);bell(c,o,e.y+12,t,.06*ac)});
     else if(g==='트로트'){const slide=i%8===3&&d>=1;ad(e.t,(c,o,t,q)=>reed(c,o,e.y,t,d*q,.17*ac,{vib:d>=1?(d>=2?48:34):0,from:slide?-130:0,fall:end&&d>=2?-60:0}))}
     else{const pc=((e.y%12)+12)%12,x=end&&d>=1.5?{vib:55,fall:-330}:d>=1.5?{vib:pc===4||pc===7?95:50,rate:4.4}:[0,10,11].includes(pc)&&d>=1?{from:170,hold:.09}:e.i%5===2?{from:-200,hold:.04}:{};ad(e.t,(c,o,t,q)=>{daegeum(c,o,e.y,t,d*q,.27*ac,x);gaya(c,o,e.y,t,d*q*.8,.13)})}});
-  for(const e of P.L)ad(e.t,(c,o,t,q)=>e.ys.forEach((y,j)=>{const one=e.ys.length===1;if(g==='민요')gaya(c,o,y,t+j*.04,e.d*q,.3);else if(g==='동요')piano(c,o,y,t,e.d*q*(one?.8:.45),one?.24:.1);else if(one){bass(c,o,y,t,e.d*q*.8,.34);piano(c,o,y,t,e.d*q*.6,.1)}else{reed(c,o,y,t,e.d*q*.5,.035);piano(c,o,y,t,e.d*q*.4,.075)}}));
+  for(const e of P.L)ad(e.t,(c,o,t,q)=>e.ys.forEach((y,j)=>{const one=e.ys.length===1;if(g==='민요')gaya(c,o,y,t+j*.04,e.d*q,.3);else if(g==='동요')piano(c,o,y,t,e.d*q*(one?.8:.45),one?.24:.1);else if(one){bass(c,o,y,t,e.d*q*.8,.34);piano(c,o,y,t,e.d*q*.6,.1)}else{if(!lite)reed(c,o,y,t,e.d*q*.5,.035);piano(c,o,y,t,e.d*q*.4,lite?.1:.075)}}));
   if(g!=='민요')P.H.forEach((k,b)=>{if(g==='트로트'||b>=4)CH[k].forEach(p=>ad(b*4,(c,o,t,q)=>strings(c,o,mid(p)+(g==='트로트'?12:0),t,4*q-.05,g==='트로트'?.016:.012)))});
   for(let b=0;b<last;b+=bl){const fin=b+bl>=last,fill=g!=='민요'&&(b/bl)%(g==='동요'?4:8)===(g==='동요'?3:7);for(const[x,h,v]of BEAT[g])if(!(fin&&x>=(bl===12?9:2)&&!(x===2||x===9))&&!(fill&&x>=3))ad(b+x,(c,o,t)=>HIT[h](c,o,t,v));if(fill&&!fin)for(let i=0;i<4;i++)ad(b+3+i/4,(c,o,t)=>HIT.snare(c,o,t,.55+i*.15));if(g!=='민요'&&b%(bl*(g==='동요'?4:8))===0)ad(b,(c,o,t)=>HIT.cym(c,o,t,1))}
   return A.sort((a,b)=>a[0]-b[0])}
 function bus(c){const i=gain(c,1),m=gain(c,.85),k=c.createDynamicsCompressor(),r=c.createConvolver(),w=gain(c,.2),b=bank(c).ir??=(()=>{const n=Math.ceil(c.sampleRate*1.5),b=c.createBuffer(2,n,c.sampleRate);for(const h of[0,1]){const a=b.getChannelData(h);let l=0;for(let j=0;j<n;j++){l=l*.6+(Math.random()*2-1)*.4;a[j]=l*(1-j/n)**3.2}}return b})();k.threshold.value=-14;k.ratio.value=4;r.buffer=b;i.connect(k);i.connect(r).connect(w).connect(k);k.connect(m).connect(c.destination);return{i,m}}
-function stop(){if(!playing)return;const p=playing;playing=null;clearInterval(p.iv);cancelAnimationFrame(p.f);p.m.gain.setTargetAtTime(0,ac.currentTime,.03);setTimeout(()=>p.m.disconnect(),250);$('play').textContent='듣기'}
-async function play(){try{ac??=new(self.AudioContext||self.webkitAudioContext)();await ac.resume()}catch{say('이 브라우저에서는 소리를 낼 수 없다.');return}
+function stop(){if(!playing)return;const p=playing;playing=null;lock?.release().catch(()=>{});lock=null;clearInterval(p.iv);cancelAnimationFrame(p.f);p.m.gain.setTargetAtTime(0,ac.currentTime,.03);setTimeout(()=>p.m.disconnect(),250);$('play').textContent='듣기'}
+async function play(){try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}ac??=new(self.AudioContext||self.webkitAudioContext)({latencyHint:'playback'});await ac.resume()}catch{say('이 브라우저에서는 소리를 낼 수 없다.');return}
+  if(playing)return;navigator.wakeLock?.request('screen').then(l=>{if(playing)lock=l;else l.release()},()=>{});row=-1;
   const{i,m}=bus(ac),A=events(P),q=60/G[P.g].bpm,t0=ac.currentTime+.2,N=notes();let j=0;const feed=()=>{const to=(ac.currentTime+(document.hidden?2.5:.9)-t0)/q;while(j<A.length&&A[j][0]<=to){const[b,f]=A[j++],t=t0+b*q;if(t>ac.currentTime-.05)f(ac,i,Math.max(t,ac.currentTime),q)}};
   playing={m,iv:setInterval(feed,120)};feed();$('play').textContent='멈추기';say(`${G[P.g].snd}.`);let last=-1;
   const tick=()=>{if(!playing)return;const b=(ac.currentTime-t0)/q;if(b>P.tot+2){stop();return}let k=-1;for(const e of N)if(e.t<=b)k=e.i;if(k>=0&&k!==last){last=k;mark(k,true)}playing.f=requestAnimationFrame(tick)};tick()}
@@ -195,10 +200,12 @@ async function makePdf(P){try{await Promise.all([400,700,900].map(w=>document.fo
   imgs.forEach(([b,iw,ih],i)=>{const n=3+i*3,cs='q 595.28 0 0 841.89 0 0 cm /I Do Q';obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`);obj(n+1,`<</Type/XObject/Subtype/Image/Width ${iw}/Height ${ih}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`,b,'\nendstream');obj(n+2,`<</Length ${cs.length}>>stream\n${cs}\nendstream`)});
   const x=len,n=off.length;w(`xref\n0 ${n}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${n}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(out,{type:'application/pdf'})}
 let saver=null;$('pdf').disabled=true;const ready=f=>{saver=f;if(!anim)$('pdf').disabled=false};
-$('pdf').onclick=async()=>{$('pdf').disabled=true;say('악보를 PDF로 만드는 중이다.');const n=`확률표가_지은_${G[P.g].n.replace(' ','_')}.pdf`;try{await saver(n,await makePdf(P));say(`${n} 파일을 만들었다.`)}catch{say('PDF를 저장하지 못했다. 다시 눌러 본다.')}$('pdf').disabled=false};
+$('pdf').onclick=async()=>{$('pdf').disabled=true;say('악보를 PDF로 만드는 중이다.');const n=`확률표가_지은_${G[P.g].n.replace(' ','_')}.pdf`;try{const m=await saver(n,await makePdf(P));say(typeof m==='string'?m:`${n} 파일을 만들었다.`)}catch{say('PDF를 저장하지 못했다. 다시 눌러 본다.')}$('pdf').disabled=false};
 if(self.claude?.use)claude.use('downloads').then(d=>d?ready((filename,data)=>d.save({filename,data})):say('이 화면에서는 PDF를 저장할 수 없다.'),()=>say('이 화면에서는 PDF를 저장할 수 없다.'));
-else ready((n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)});
-self.SITE={compose,events,bus,makePdf,rowOf,G,DATA,get P(){return P},get playing(){return!!playing}};
+else ready(async(n,b)=>{const ua=navigator.userAgent;if(/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(ua))return'이 앱 안에서는 PDF를 저장하지 못할 수 있다. 메뉴에서 다른 브라우저로 열기를 누른 뒤 다시 받는다.';
+  if(/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)){const f=new File([b],n,{type:'application/pdf'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return'저장을 취소했다.'}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)});
+self.SITE={engrave,lite,compose,events,bus,makePdf,rowOf,G,DATA,get P(){return P},get playing(){return!!playing}};
 
 /* 시작 */
 const start=d=>{if(d?.P?.ev){P=d.P;keep[P.g]=P;info();draw();mark(0)}else make('동요',false);const ro=new ResizeObserver(()=>{const w=$('score').clientWidth-parseFloat(getComputedStyle($('score')).paddingLeft)*2;if(Math.abs(w-lastW)>1&&!anim)draw()});ro.observe($('score'))};
